@@ -1,0 +1,531 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Competitif Tracker</title>
+
+<style>
+:root {
+ --bg:#090d18;
+ --panel:#111a2b;
+ --line:#273650;
+ --text:#f4f7ff;
+ --muted:#9baac2;
+ --purple:#7867ff;
+ --green:#32d583;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:radial-gradient(ellipse at 15% 0%,#1b2450,transparent 45%),var(--bg);
+ color:var(--text);
+ font-family:Segoe UI,Arial,sans-serif;
+}
+.hidden{display:none!important}
+button{cursor:pointer;font:inherit}
+
+#loginScreen{
+ min-height:100vh;
+ display:grid;
+ place-items:center;
+ padding:20px;
+}
+.login-card{
+ width:min(440px,100%);
+ background:#111a2b;
+ border:1px solid var(--line);
+ border-radius:24px;
+ padding:34px;
+ text-align:center;
+}
+.logo{color:#aebcff;font-weight:bold;letter-spacing:4px}
+.login-card h1{font-size:32px}
+.login-card p{color:var(--muted)}
+input{
+ width:100%;
+ padding:15px;
+ border:1px solid var(--line);
+ border-radius:12px;
+ background:#0b1220;
+ color:white;
+ font-size:20px;
+ letter-spacing:8px;
+ text-align:center;
+}
+.primary,.guest{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:12px;
+ font-weight:bold;
+ margin-top:12px;
+}
+.primary{background:#7867ff;color:white}
+.guest{background:#25344e;color:white}
+.error{color:#ff818b;min-height:22px}
+
+#app{max-width:1440px;margin:auto;padding:28px 30px}
+.topbar{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin-bottom:30px;
+ gap:15px;
+}
+.brand h1{margin:0;font-size:30px}
+.brand span{color:var(--muted)}
+.top-actions{display:flex;gap:12px;align-items:center}
+.icon-btn,.avatar{
+ width:44px;height:44px;
+ border:1px solid var(--line);
+ border-radius:14px;
+ background:var(--panel);
+ color:white;
+}
+.avatar{
+ border-radius:50%;
+ background:#7867ff;
+ font-weight:bold;
+}
+.logout{
+ padding:10px;
+ border:1px solid var(--line);
+ background:transparent;
+ color:var(--muted);
+ border-radius:10px;
+}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.tab{
+ padding:13px 18px;
+ border:1px solid var(--line);
+ border-radius:12px;
+ background:var(--panel);
+ color:white;
+ font-weight:bold;
+}
+.tab.active{background:var(--purple)}
+.section{display:none}
+.section.active{display:block}
+h2{font-size:25px}
+.cards{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:15px;
+}
+.card{
+ background:#172238;
+ border:1px solid var(--line);
+ border-radius:18px;
+ padding:20px;
+}
+.label{color:var(--muted);font-size:13px;margin-bottom:10px}
+.value{font-size:25px;font-weight:bold}
+.sub{color:var(--muted);font-size:13px;margin-top:7px}
+.rank-grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:15px;
+ margin-top:16px;
+}
+.rank-line{
+ display:flex;
+ justify-content:space-between;
+ padding:12px 0;
+ border-top:1px solid var(--line);
+}
+.rank-line span{color:var(--muted)}
+.best{color:#d8c8ff}
+.empty{
+ padding:28px;
+ background:#111a2b;
+ border:1px dashed #40516e;
+ border-radius:16px;
+ color:var(--muted);
+}
+.cup-box{
+ background:#172238;
+ border:1px solid var(--line);
+ border-radius:18px;
+ padding:24px;
+ margin-bottom:16px;
+}
+.cup-box h3{margin-top:0;font-size:21px}
+.cup-time{color:#d2dcef}
+.notice{color:var(--green);font-weight:bold;margin-bottom:18px}
+.chat-layout{
+ display:grid;
+ grid-template-columns:250px 1fr;
+ gap:15px;
+}
+.chat-list,.chat-panel{
+ background:#111a2b;
+ border:1px solid var(--line);
+ border-radius:18px;
+ padding:18px;
+}
+.chat-contact{background:#1a2942;padding:14px;border-radius:12px}
+.message{
+ max-width:700px;
+ background:#1b2b46;
+ border:1px solid #304463;
+ border-radius:16px;
+ padding:20px;
+ line-height:1.7;
+}
+.verified{color:#69aaff}
+footer{
+ text-align:center;
+ color:#65758f;
+ margin:35px 0;
+ font-size:12px;
+}
+
+/* FENETRE MAINTENANCE */
+#maintenanceOverlay{
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.68);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ z-index:9999;
+}
+.maintenance-box{
+ position:relative;
+ width:min(440px,100%);
+ background:linear-gradient(145deg,#192844,#101827);
+ border:1px solid #3b5273;
+ border-radius:20px;
+ padding:30px;
+ text-align:center;
+ box-shadow:0 20px 80px #0009;
+ animation:pop .25s ease-out;
+}
+@keyframes pop{
+ from{opacity:0;transform:scale(.92)}
+ to{opacity:1;transform:scale(1)}
+}
+.close-maintenance{
+ position:absolute;
+ right:13px;
+ top:12px;
+ width:32px;
+ height:32px;
+ border:0;
+ border-radius:9px;
+ background:#293954;
+ color:white;
+ font-size:20px;
+}
+.maintenance-icon{
+ width:58px;
+ height:58px;
+ margin:auto;
+ display:grid;
+ place-items:center;
+ background:#123b2c;
+ border-radius:50%;
+ color:#32d583;
+ font-size:29px;
+}
+.maintenance-box h2{margin:17px 0 10px}
+.maintenance-box p{color:#b4c1d5;line-height:1.6}
+.maintenance-ok{
+ background:#7867ff;
+ color:white;
+ border:0;
+ padding:12px 28px;
+ border-radius:10px;
+ font-weight:bold;
+ margin-top:8px;
+}
+@media(max-width:700px){
+ #app{padding:20px 14px}
+ .cards,.rank-grid,.chat-layout{grid-template-columns:1fr}
+ .tab{font-size:12px;padding:11px}
+}
+</style>
+</head>
+
+<body>
+
+<section id="loginScreen">
+ <div class="login-card">
+  <div class="logo">COMPETITIF TRACKER</div>
+  <h1>Bienvenue 👋</h1>
+  <p>Entre ton code PIN à 4 chiffres ou continue en invité.</p>
+
+  <form id="loginForm">
+   <input id="pin" type="password" maxlength="4"
+   inputmode="numeric" placeholder="••••">
+   <button class="primary">Entrer</button>
+  </form>
+
+  <div class="error" id="loginError"></div>
+  <button class="guest" id="guestBtn">Continuer en invité</button>
+ </div>
+</section>
+
+<main id="app" class="hidden">
+
+<header class="topbar">
+ <div class="brand">
+  <h1>Classement</h1>
+  <span>Competitif Tracker • Suivi des joueurs</span>
+ </div>
+
+ <div class="top-actions">
+  <button class="icon-btn" id="messageBtn" title="Messagerie">▢</button>
+  <button class="avatar" id="avatar">I</button>
+  <button class="logout" id="logoutBtn">Quitter</button>
+ </div>
+</header>
+
+<nav class="tabs">
+ <button class="tab active" data-tab="nayz">Classement global Nayz</button>
+ <button class="tab" data-tab="matix">Classement global Matix</button>
+ <button class="tab" data-tab="recap">Récap Cup</button>
+ <button class="tab" data-tab="live">Cup en direct</button>
+</nav>
+
+<section class="section active" id="nayz">
+ <h2>Classement global Nayz</h2>
+
+ <div class="cards">
+  <div class="card">
+   <div class="label">PR actuel</div>
+   <div class="value">136,04 PR</div>
+   <div class="sub">Rang PR : Inconnu</div>
+  </div>
+
+  <div class="card">
+   <div class="label">Meilleur classement Cup</div>
+   <div class="value">#97</div>
+  </div>
+
+  <div class="card">
+   <div class="label">Meilleur rang Battle Royale</div>
+   <div class="value">Élite</div>
+   <div class="sub">Meilleur rang Reload : Unreal</div>
+  </div>
+ </div>
+
+ <div class="rank-grid">
+  <div class="card">
+   <h3>Battle Royale</h3>
+   <div class="rank-line"><span>Rang actuel</span><b>Gold 3</b></div>
+   <div class="rank-line"><span>Meilleur rang</span><b class="best">Élite</b></div>
+  </div>
+
+  <div class="card">
+   <h3>Reload</h3>
+   <div class="rank-line"><span>Rang actuel</span><b>Non classée</b></div>
+   <div class="rank-line"><span>Meilleur rang</span><b class="best">Unreal</b></div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="matix">
+ <h2>Classement global Matix</h2>
+
+ <div class="cards">
+  <div class="card">
+   <div class="label">PR actuel</div>
+   <div class="value">104,7 PR</div>
+   <div class="sub">Rang PR : Inconnu</div>
+  </div>
+
+  <div class="card">
+   <div class="label">Meilleur classement Cup</div>
+   <div class="value">#18</div>
+  </div>
+
+  <div class="card">
+   <div class="label">Meilleur rang Battle Royale</div>
+   <div class="value">Élite</div>
+   <div class="sub">Meilleur rang Reload : Unreal</div>
+  </div>
+ </div>
+
+ <div class="rank-grid">
+  <div class="card">
+   <h3>Battle Royale</h3>
+   <div class="rank-line"><span>Rang actuel</span><b>Platine 1</b></div>
+   <div class="rank-line"><span>Meilleur rang</span><b class="best">Élite</b></div>
+  </div>
+
+  <div class="card">
+   <h3>Reload</h3>
+   <div class="rank-line"><span>Rang actuel</span><b>Non classée</b></div>
+   <div class="rank-line"><span>Meilleur rang</span><b class="best">Unreal</b></div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="recap">
+ <h2>Récap Cup</h2>
+ <div class="empty">
+  Aucune compétition rescente car le serveur a été nettoyez
+ </div>
+</section>
+
+<section class="section" id="live">
+ <div class="notice">● PROCHAINEMENT</div>
+
+ <div class="cup-box">
+  <h3>Chani Cup — Amérique Est</h3>
+  <div class="cup-time">19/12/2026 • 0h00 - 3h00</div>
+ </div>
+
+ <div class="cup-box">
+  <h3>Chani Cup — Amérique Ouest</h3>
+  <div class="cup-time">19/12/2026 • 3h00 - 6h00</div>
+ </div>
+</section>
+
+<section class="section" id="messages">
+ <h2>Messagerie</h2>
+
+ <div class="chat-layout">
+  <aside class="chat-list">
+   <div class="chat-contact">
+    🎮 Fortnite <span class="verified">✓</span>
+   </div>
+  </aside>
+
+  <div class="chat-panel">
+   <div class="message">
+    <strong>Fortnite <span class="verified">✓</span></strong>
+    <p id="messageText"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer>
+ Competitif Tracker — Site communautaire non officiel.
+</footer>
+</main>
+
+<!-- FENETRE MAINTENANCE -->
+<div id="maintenanceOverlay" class="hidden">
+ <div class="maintenance-box">
+
+  <button class="close-maintenance" id="closeMaintenance">×</button>
+
+  <div class="maintenance-icon">✓</div>
+
+  <h2>Maintenance Terminée !!</h2>
+
+  <p>
+   Désolé pour le dérangement.<br>
+   Cela aide à améliorer notre classement général.
+  </p>
+
+  <button class="maintenance-ok" id="maintenanceOk">
+   Compris !
+  </button>
+
+ </div>
+</div>
+
+<script>
+const accounts = {
+ "0204": {
+  name:"Youtube_MatixTV",
+  other:"JUST_NaYzツ"
+ },
+ "0102": {
+  name:"JUST_NaYzツ",
+  other:"Youtube_MatixTV"
+ }
+};
+
+let currentUser = null;
+
+const loginScreen = document.getElementById("loginScreen");
+const app = document.getElementById("app");
+const overlay = document.getElementById("maintenanceOverlay");
+
+function enterSite(user) {
+ currentUser = user;
+
+ loginScreen.classList.add("hidden");
+ app.classList.remove("hidden");
+
+ document.getElementById("avatar").textContent =
+ user ? [...user.name][0].toUpperCase() : "I";
+
+ document.getElementById("messageBtn").classList.toggle("hidden",!user);
+
+ document.getElementById("messageText").textContent = user
+ ? `Bonjour ${user.name}, votre participation est importante à la Chani Cup !! Tentez d'obtenir le skin et les récompenses en faisant le top nécessaire !! Bonne chance avec votre Duo : ${user.other} Merci de jouer à Fortnite.`
+ : "";
+
+ showTab("nayz");
+
+ overlay.classList.remove("hidden");
+}
+
+document.getElementById("loginForm").addEventListener("submit",e=>{
+ e.preventDefault();
+
+ const pin = document.getElementById("pin").value;
+ const user = accounts[pin];
+
+ if(!user) {
+  document.getElementById("loginError").textContent="Code PIN incorrect.";
+  return;
+ }
+
+ document.getElementById("loginError").textContent="";
+ enterSite(user);
+});
+
+document.getElementById("guestBtn").addEventListener("click",()=>{
+ enterSite(null);
+});
+
+function closeMaintenance() {
+ overlay.classList.add("hidden");
+}
+
+document.getElementById("closeMaintenance").addEventListener("click",closeMaintenance);
+document.getElementById("maintenanceOk").addEventListener("click",closeMaintenance);
+
+function showTab(id) {
+ document.querySelectorAll(".tab").forEach(b=>{
+  b.classList.toggle("active",b.dataset.tab===id);
+ });
+
+ document.querySelectorAll(".section").forEach(s=>{
+  s.classList.toggle("active",s.id===id);
+ });
+}
+
+document.querySelectorAll(".tab").forEach(b=>{
+ b.addEventListener("click",()=>showTab(b.dataset.tab));
+});
+
+document.getElementById("messageBtn").addEventListener("click",()=>{
+ showTab("messages");
+});
+
+document.getElementById("logoutBtn").addEventListener("click",()=>{
+ currentUser=null;
+ document.getElementById("pin").value="";
+ app.classList.add("hidden");
+ loginScreen.classList.remove("hidden");
+ overlay.classList.add("hidden");
+});
+
+document.getElementById("avatar").addEventListener("click",()=>{
+ alert(currentUser ? "Connecté : "+currentUser.name : "Mode invité");
+});
+</script>
+
+</body>
+</html>
